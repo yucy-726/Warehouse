@@ -1,0 +1,213 @@
+<template>
+  <div class="reports">
+    <el-card shadow="hover" class="welcome-card">
+      <div class="welcome-content">
+        <div class="welcome-text">
+          <h2>📊 合作社经营报表</h2>
+          <p>成员、农产品、库存与出入库数据汇总分析</p>
+        </div>
+        <div class="welcome-date" @click="loadData">
+          <el-icon><Refresh /></el-icon>
+          刷新数据
+        </div>
+      </div>
+    </el-card>
+
+    <div class="stats-grid">
+      <el-card shadow="hover" class="stat-card stat-card-1">
+        <div class="stat-icon">👥</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ memberCount }}</div>
+          <div class="stat-label">合作社成员</div>
+        </div>
+      </el-card>
+      <el-card shadow="hover" class="stat-card stat-card-2">
+        <div class="stat-icon">🥬</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ productCount }}</div>
+          <div class="stat-label">农产品种类</div>
+        </div>
+      </el-card>
+      <el-card shadow="hover" class="stat-card stat-card-3">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ customerCount }}</div>
+          <div class="stat-label">客户数</div>
+        </div>
+      </el-card>
+      <el-card shadow="hover" class="stat-card stat-card-4">
+        <div class="stat-icon">⚖️</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ totalInventory }}</div>
+          <div class="stat-label">库存总量 (kg)</div>
+        </div>
+      </el-card>
+    </div>
+
+    <div class="charts-grid">
+      <el-card shadow="hover" class="chart-card">
+        <template #header>
+          <div class="card-header">
+            <span>� 各产品库存汇总</span>
+            <el-tag size="small">按批次汇总</el-tag>
+          </div>
+        </template>
+        <el-table :data="inventorySummary" style="width: 100%" :stripe="true" max-height="360">
+          <el-table-column prop="productName" label="产品名称" />
+          <el-table-column prop="category" label="品类" width="100" align="center">
+            <template #default="scope"><el-tag size="small">{{ scope.row.category }}</el-tag></template>
+          </el-table-column>
+          <el-table-column prop="batches" label="批次" width="80" align="center" />
+          <el-table-column prop="quantity" label="库存量(kg)" width="120" align="right" />
+        </el-table>
+      </el-card>
+
+      <el-card shadow="hover" class="chart-card">
+        <template #header>
+          <div class="card-header">
+            <span>� 出入库单据统计</span>
+            <el-tag size="small">已完成</el-tag>
+          </div>
+        </template>
+        <el-table :data="orderStats" style="width: 100%" :stripe="true" max-height="360">
+          <el-table-column prop="type" label="类型" width="90" align="center">
+            <template #default="scope">
+              <el-tag :type="scope.row.type === '入库' ? 'success' : 'warning'" effect="dark">{{ scope.row.type }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="count" label="单数" width="90" align="center" />
+          <el-table-column prop="quantity" label="总量(kg)" width="120" align="right" />
+          <el-table-column prop="amount" label="总金额(¥)" align="right" />
+        </el-table>
+      </el-card>
+    </div>
+
+    <el-card shadow="hover" class="chart-card">
+      <template #header>
+        <div class="card-header">
+          <span>�️ 农产品品类与认证分布</span>
+          <el-tag size="small">经营结构</el-tag>
+        </div>
+      </template>
+      <el-table :data="categoryStats" style="width: 100%" :stripe="true">
+        <el-table-column prop="category" label="品类" />
+        <el-table-column prop="count" label="品种数" width="120" align="center" />
+        <el-table-column label="认证标签" min-width="240">
+          <template #default="scope">
+            <el-tag v-for="c in scope.row.certifications" :key="c" size="small"
+              :type="c === '有机' ? 'success' : (c === '绿色' ? 'warning' : (c === '无公害' ? 'primary' : 'info'))"
+              style="margin-right: 6px;">{{ c }}</el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
+import api from '../api'
+
+const memberCount = ref(0)
+const productCount = ref(0)
+const customerCount = ref(0)
+const totalInventory = ref(0)
+const inventorySummary = ref([])
+const orderStats = ref([])
+const categoryStats = ref([])
+
+const loadData = async () => {
+  try {
+    const [memberData, productData, customerData, inventoryData, orderData] = await Promise.all([
+      api.member.findAll(),
+      api.product.findAll(),
+      api.customer.findAll(),
+      api.inventory.findAll(),
+      api.order.findAll()
+    ])
+    const members = Array.isArray(memberData) ? memberData : []
+    const products = Array.isArray(productData) ? productData : []
+    const customers = Array.isArray(customerData) ? customerData : []
+    const inventory = Array.isArray(inventoryData) ? inventoryData : []
+    const orders = Array.isArray(orderData) ? orderData : []
+
+    memberCount.value = members.length
+    productCount.value = products.length
+    customerCount.value = customers.length
+    totalInventory.value = inventory.reduce((a, b) => a + (parseFloat(b.quantity) || 0), 0).toFixed(0)
+
+    // 各产品库存汇总
+    const map = {}
+    inventory.forEach(i => {
+      if (!map[i.productId]) {
+        map[i.productId] = { productId: i.productId, productName: i.productName, category: i.category, quantity: 0, batches: 0 }
+      }
+      map[i.productId].quantity += parseFloat(i.quantity) || 0
+      map[i.productId].batches += 1
+    })
+    inventorySummary.value = Object.values(map)
+
+    // 已完成单据统计（入库/出库）
+    const done = orders.filter(o => o.status === 'DONE')
+    const sum = (list, field) => list.reduce((acc, o) => acc + (parseFloat(o[field]) || 0), 0)
+    orderStats.value = [
+      { type: '入库', count: done.filter(o => o.type === 'IN').length,
+        quantity: sum(done.filter(o => o.type === 'IN'), 'quantity'),
+        amount: sum(done.filter(o => o.type === 'IN'), 'totalAmount').toFixed(2) },
+      { type: '出库', count: done.filter(o => o.type === 'OUT').length,
+        quantity: sum(done.filter(o => o.type === 'OUT'), 'quantity'),
+        amount: sum(done.filter(o => o.type === 'OUT'), 'totalAmount').toFixed(2) }
+    ]
+
+    // 品类统计
+    const catMap = {}
+    products.forEach(p => {
+      if (!catMap[p.category]) catMap[p.category] = { category: p.category, count: 0, certifications: [] }
+      catMap[p.category].count += 1
+      if (p.certification && !catMap[p.category].certifications.includes(p.certification)) {
+        catMap[p.category].certifications.push(p.certification)
+      }
+    })
+    categoryStats.value = Object.values(catMap)
+  } catch (e) {
+    ElMessage.error('报表数据加载失败（后端可能未启动）')
+  }
+}
+
+onMounted(() => { loadData() })
+</script>
+
+<style scoped>
+.reports { padding: 0; }
+.welcome-card { margin-bottom: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: #fff; }
+.welcome-card :deep(.el-card__body) { padding: 24px; }
+.welcome-content { display: flex; justify-content: space-between; align-items: center; }
+.welcome-text h2 { margin: 0 0 8px 0; font-size: 24px; font-weight: 600; }
+.welcome-text p { margin: 0; opacity: 0.9; font-size: 14px; }
+.welcome-date { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: 0.9; cursor: pointer; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.stat-card { border: none; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important; }
+.stat-card :deep(.el-card__body) { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 12px; }
+.stat-card-1 :deep(.el-card__body) { background: linear-gradient(135deg, rgba(64,158,255,0.1) 0%, rgba(64,158,255,0.05) 100%); }
+.stat-card-2 :deep(.el-card__body) { background: linear-gradient(135deg, rgba(103,194,58,0.1) 0%, rgba(103,194,58,0.05) 100%); }
+.stat-card-3 :deep(.el-card__body) { background: linear-gradient(135deg, rgba(230,162,60,0.1) 0%, rgba(230,162,60,0.05) 100%); }
+.stat-card-4 :deep(.el-card__body) { background: linear-gradient(135deg, rgba(245,108,108,0.1) 0%, rgba(245,108,108,0.05) 100%); }
+.stat-icon { font-size: 40px; width: 60px; height: 60px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.9); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.stat-content { flex: 1; }
+.stat-value { font-size: 28px; font-weight: 700; color: #303133; line-height: 1; margin-bottom: 6px; }
+.stat-label { font-size: 13px; color: #909399; }
+
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.chart-card { border: none; }
+.chart-card :deep(.el-card__header) { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+.card-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #303133; }
+
+@media (max-width: 768px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>

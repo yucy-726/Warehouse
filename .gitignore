@@ -1,0 +1,21 @@
+# ---- 通用 ----
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+*.iml
+.vscode/
+
+# ---- Java / Maven (backend) ----
+backend/target/
+*.class
+
+# ---- Node.js (frontend) ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ---- 环境/密钥 ----
+*.local
+.env
+.env.*

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.ProductMapper">
+
+    <resultMap id="productMap" type="com.coop.pojo.Product">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="category" column="category"/>
+        <result property="origin" column="origin"/>
+        <result property="unit" column="unit"/>
+        <result property="certification" column="certification"/>
+        <result property="shelfLifeDays" column="shelf_life_days"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Integer" resultMap="productMap">
+        SELECT * FROM product WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="productMap">
+        SELECT * FROM product ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (name, category, origin, unit, certification, shelf_life_days)
+        VALUES (#{name}, #{category}, #{origin}, #{unit}, #{certification}, #{shelfLifeDays})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.Product">
+        UPDATE product SET
+            name = #{name},
+            category = #{category},
+            origin = #{origin},
+            unit = #{unit},
+            certification = #{certification},
+            shelf_life_days = #{shelfLifeDays}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+</mapper>

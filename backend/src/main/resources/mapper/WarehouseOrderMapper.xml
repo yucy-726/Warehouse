@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.WarehouseOrderMapper">
+
+    <resultMap id="orderMap" type="com.coop.pojo.WarehouseOrder">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="type" column="type"/>
+        <result property="memberId" column="member_id"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="status" column="status"/>
+        <result property="location" column="location"/>
+        <result property="produceDate" column="produce_date"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="memberName" column="member_name"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="unit" column="unit"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        o.id, o.order_no, o.type, o.member_id, o.customer_id, o.product_id,
+        o.batch_no, o.quantity, o.unit_price, o.total_amount, o.status, o.location,
+        o.produce_date, o.expire_date, o.remark,
+        o.create_time, o.update_time,
+        m.name AS member_name, c.name AS customer_name, p.name AS product_name, p.unit
+    </sql>
+
+    <select id="findById" parameterType="Integer" resultMap="orderMap">
+        SELECT <include refid="baseColumns"/>
+        FROM warehouse_order o
+        LEFT JOIN member m ON o.member_id = m.id
+        LEFT JOIN customer c ON o.customer_id = c.id
+        LEFT JOIN product p ON o.product_id = p.id
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="orderMap">
+        SELECT <include refid="baseColumns"/>
+        FROM warehouse_order o
+        LEFT JOIN member m ON o.member_id = m.id
+        LEFT JOIN customer c ON o.customer_id = c.id
+        LEFT JOIN product p ON o.product_id = p.id
+        ORDER BY o.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.WarehouseOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO warehouse_order (order_no, type, member_id, customer_id, product_id, batch_no, quantity, unit_price, total_amount, status, location, produce_date, expire_date, remark)
+        VALUES (#{orderNo}, #{type}, #{memberId}, #{customerId}, #{productId}, #{batchNo}, #{quantity}, #{unitPrice}, #{totalAmount}, #{status}, #{location}, #{produceDate}, #{expireDate}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.WarehouseOrder">
+        UPDATE warehouse_order SET
+            order_no = #{orderNo},
+            type = #{type},
+            member_id = #{memberId},
+            customer_id = #{customerId},
+            product_id = #{productId},
+            batch_no = #{batchNo},
+            quantity = #{quantity},
+            unit_price = #{unitPrice},
+            total_amount = #{totalAmount},
+            status = #{status},
+            location = #{location},
+            produce_date = #{produceDate},
+            expire_date = #{expireDate},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM warehouse_order WHERE id = #{id}
+    </delete>
+
+    <select id="countByMember" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM warehouse_order WHERE member_id = #{memberId}
+    </select>
+
+    <select id="countByCustomer" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM warehouse_order WHERE customer_id = #{customerId}
+    </select>
+
+    <select id="countByProduct" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM warehouse_order WHERE product_id = #{productId}
+    </select>
+
+</mapper>

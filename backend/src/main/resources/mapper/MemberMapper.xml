@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.MemberMapper">
+
+    <resultMap id="memberMap" type="com.coop.pojo.Member">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="joinDate" column="join_date"/>
+        <result property="cropType" column="crop_type"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="role" column="role"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Integer" resultMap="memberMap">
+        SELECT * FROM member WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="memberMap">
+        SELECT * FROM member ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.Member" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member (name, phone, join_date, crop_type, username, password, role)
+        VALUES (#{name}, #{phone}, #{joinDate}, #{cropType}, #{username}, #{password}, #{role})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.Member">
+        UPDATE member SET
+            name = #{name},
+            phone = #{phone},
+            join_date = #{joinDate},
+            crop_type = #{cropType},
+            username = #{username},
+            password = #{password},
+            role = #{role}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM member WHERE id = #{id}
+    </delete>
+
+</mapper>
