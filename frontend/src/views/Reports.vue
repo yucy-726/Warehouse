@@ -48,7 +48,7 @@
       <el-card shadow="hover" class="chart-card">
         <template #header>
           <div class="card-header">
-            <span>� 各产品库存汇总</span>
+            <span>📦 各产品库存汇总</span>
             <el-tag size="small">按批次汇总</el-tag>
           </div>
         </template>
@@ -65,7 +65,7 @@
       <el-card shadow="hover" class="chart-card">
         <template #header>
           <div class="card-header">
-            <span>� 出入库单据统计</span>
+            <span>📋 出入库单据统计</span>
             <el-tag size="small">已完成</el-tag>
           </div>
         </template>
@@ -85,7 +85,7 @@
     <el-card shadow="hover" class="chart-card">
       <template #header>
         <div class="card-header">
-          <span>�️ 农产品品类与认证分布</span>
+          <span>🧺 农产品品类与认证分布</span>
           <el-tag size="small">经营结构</el-tag>
         </div>
       </template>

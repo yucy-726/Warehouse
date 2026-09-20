@@ -35,6 +35,9 @@ public class InventoryServiceImpl implements InventoryService {
         if (inventory.getQuantity() == null || inventory.getQuantity().compareTo(BigDecimal.ZERO) < 0) {
             throw new BizException("库存数量不能为负");
         }
+        if (inventory.getStatus() == null || inventory.getStatus().trim().isEmpty()) {
+            inventory.setStatus("正常");
+        }
         inventoryMapper.insert(inventory);
     }
 

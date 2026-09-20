@@ -132,8 +132,10 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
 
     private String generateOrderNo(String type) {
         String prefix = "IN".equals(type) ? "RK" : "CK";
-        String date = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
-        return prefix + date;
+        // 精确到毫秒并追加随机数，避免同一秒内批量建单时单据号重复
+        String ts = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
+        int rand = (int) (Math.random() * 9000) + 1000;
+        return prefix + ts + rand;
     }
 
     private String generateBatchNo() {

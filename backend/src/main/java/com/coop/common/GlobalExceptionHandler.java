@@ -62,6 +62,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public Result<Void> handleDataIntegrity(DataIntegrityViolationException e) {
         log.warn("数据约束冲突: {}", e.getMessage());
+        String raw = e.getMessage() == null ? "" : e.getMessage();
+        if (raw.contains("Duplicate entry")) {
+            return Result.error("数据已存在，请勿重复提交");
+        }
         return Result.error("该记录被其他数据引用或违反约束，无法执行该操作");
     }
 
