@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.SupplierMapper">
+
+    <resultMap id="supplierMap" type="com.coop.pojo.Supplier">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="contact" column="contact"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="creditLevel" column="credit_level"/>
+        <result property="cooperationStatus" column="cooperation_status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Integer" resultMap="supplierMap">
+        SELECT * FROM supplier WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="supplierMap">
+        SELECT * FROM supplier ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.Supplier" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO supplier (name, contact, phone, address, credit_level, cooperation_status, remark)
+        VALUES (#{name}, #{contact}, #{phone}, #{address}, #{creditLevel}, #{cooperationStatus}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.Supplier">
+        UPDATE supplier SET name=#{name}, contact=#{contact}, phone=#{phone}, address=#{address},
+            credit_level=#{creditLevel}, cooperation_status=#{cooperationStatus}, remark=#{remark}
+        WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM supplier WHERE id = #{id}
+    </delete>
+
+    <select id="countBySupplier" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM purchase_order WHERE supplier_id = #{id} AND status != 'CANCELLED'
+    </select>
+
+</mapper>

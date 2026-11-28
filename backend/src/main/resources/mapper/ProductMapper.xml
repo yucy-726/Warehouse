@@ -10,6 +10,8 @@
         <result property="unit" column="unit"/>
         <result property="certification" column="certification"/>
         <result property="shelfLifeDays" column="shelf_life_days"/>
+        <result property="minStock" column="min_stock"/>
+        <result property="price" column="price"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
@@ -23,8 +25,8 @@
     </select>
 
     <insert id="insert" parameterType="com.coop.pojo.Product" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO product (name, category, origin, unit, certification, shelf_life_days)
-        VALUES (#{name}, #{category}, #{origin}, #{unit}, #{certification}, #{shelfLifeDays})
+        INSERT INTO product (name, category, origin, unit, certification, shelf_life_days, min_stock, price)
+        VALUES (#{name}, #{category}, #{origin}, #{unit}, #{certification}, #{shelfLifeDays}, #{minStock}, #{price})
     </insert>
 
     <update id="update" parameterType="com.coop.pojo.Product">
@@ -34,7 +36,9 @@
             origin = #{origin},
             unit = #{unit},
             certification = #{certification},
-            shelf_life_days = #{shelfLifeDays}
+            shelf_life_days = #{shelfLifeDays},
+            min_stock = #{minStock},
+            price = #{price}
         WHERE id = #{id}
     </update>
 

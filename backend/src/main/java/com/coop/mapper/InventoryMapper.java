@@ -14,6 +14,9 @@ public interface InventoryMapper {
     void update(Inventory inventory);
     void delete(Integer id);
     void addQuantity(@Param("productId") Integer productId, @Param("batchNo") String batchNo, @Param("qty") BigDecimal qty);
-    void subQuantity(@Param("productId") Integer productId, @Param("batchNo") String batchNo, @Param("qty") BigDecimal qty);
+    int subQuantity(@Param("productId") Integer productId, @Param("batchNo") String batchNo, @Param("qty") BigDecimal qty);
     int countByProduct(@Param("productId") Integer productId);
+    List<Inventory> findLowStock();
+    List<Inventory> findExpiringSoon(@Param("days") int days);
+    List<Inventory> findExpired();
 }

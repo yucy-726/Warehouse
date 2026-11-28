@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -15,11 +16,14 @@ public class Inventory {
     @NotNull(message = "请选择产品")
     private Integer productId;
     @NotBlank(message = "批次号不能为空")
+    @Size(min = 1, max = 30, message = "批次号长度为1-30个字符")
     private String batchNo;
     @NotNull(message = "请输入数量")
     @DecimalMin(value = "0", message = "库存数量不能为负")
     private BigDecimal quantity;
+    @Size(max = 50, message = "库位长度不能超过50个字符")
     private String location;
+    @Size(max = 20, message = "状态长度不能超过20个字符")
     private String status;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date produceDate;

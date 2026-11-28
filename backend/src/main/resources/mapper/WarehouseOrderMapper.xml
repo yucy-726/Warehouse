@@ -81,15 +81,15 @@
     </delete>
 
     <select id="countByMember" parameterType="Integer" resultType="int">
-        SELECT COUNT(*) FROM warehouse_order WHERE member_id = #{memberId}
+        SELECT COUNT(*) FROM warehouse_order WHERE member_id = #{memberId} AND status != 'CANCELLED'
     </select>
 
     <select id="countByCustomer" parameterType="Integer" resultType="int">
-        SELECT COUNT(*) FROM warehouse_order WHERE customer_id = #{customerId}
+        SELECT COUNT(*) FROM warehouse_order WHERE customer_id = #{customerId} AND status != 'CANCELLED'
     </select>
 
     <select id="countByProduct" parameterType="Integer" resultType="int">
-        SELECT COUNT(*) FROM warehouse_order WHERE product_id = #{productId}
+        SELECT COUNT(*) FROM warehouse_order WHERE product_id = #{productId} AND status != 'CANCELLED'
     </select>
 
 </mapper>

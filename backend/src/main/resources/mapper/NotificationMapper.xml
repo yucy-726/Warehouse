@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.NotificationMapper">
+
+    <resultMap id="notifyMap" type="com.coop.pojo.Notification">
+        <id property="id" column="id"/>
+        <result property="type" column="type"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="level" column="level"/>
+        <result property="isRead" column="is_read"/>
+        <result property="targetId" column="target_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="notifyMap">
+        SELECT * FROM notification ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.Notification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification (type, title, content, level, is_read, target_id)
+        VALUES (#{type}, #{title}, #{content}, #{level}, #{isRead}, #{targetId})
+    </insert>
+
+    <update id="markRead">
+        UPDATE notification SET is_read = 1 WHERE id = #{id}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notification SET is_read = 1 WHERE is_read = 0
+    </update>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM notification WHERE is_read = 0
+    </select>
+
+</mapper>

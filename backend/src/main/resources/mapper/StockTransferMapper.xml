@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.StockTransferMapper">
+
+    <resultMap id="transferMap" type="com.coop.pojo.StockTransfer">
+        <id property="id" column="id"/>
+        <result property="transferNo" column="transfer_no"/>
+        <result property="productId" column="product_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="fromLocationId" column="from_location_id"/>
+        <result property="toLocationId" column="to_location_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="status" column="status"/>
+        <result property="memberId" column="member_id"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productName" column="product_name"/>
+        <result property="fromLocationCode" column="from_location_code"/>
+        <result property="toLocationCode" column="to_location_code"/>
+        <result property="memberName" column="member_name"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        st.id, st.transfer_no, st.product_id, st.batch_no, st.from_location_id, st.to_location_id,
+        st.quantity, st.status, st.member_id, st.remark, st.create_time,
+        p.name AS product_name,
+        fl.code AS from_location_code, tl.code AS to_location_code,
+        m.name AS member_name
+    </sql>
+
+    <select id="findById" parameterType="Integer" resultMap="transferMap">
+        SELECT <include refid="baseColumns"/>
+        FROM stock_transfer st
+        LEFT JOIN product p ON st.product_id = p.id
+        LEFT JOIN warehouse_location fl ON st.from_location_id = fl.id
+        LEFT JOIN warehouse_location tl ON st.to_location_id = tl.id
+        LEFT JOIN member m ON st.member_id = m.id
+        WHERE st.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="transferMap">
+        SELECT <include refid="baseColumns"/>
+        FROM stock_transfer st
+        LEFT JOIN product p ON st.product_id = p.id
+        LEFT JOIN warehouse_location fl ON st.from_location_id = fl.id
+        LEFT JOIN warehouse_location tl ON st.to_location_id = tl.id
+        LEFT JOIN member m ON st.member_id = m.id
+        ORDER BY st.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.StockTransfer" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stock_transfer (transfer_no, product_id, batch_no, from_location_id, to_location_id,
+            quantity, status, member_id, remark)
+        VALUES (#{transferNo}, #{productId}, #{batchNo}, #{fromLocationId}, #{toLocationId},
+            #{quantity}, #{status}, #{memberId}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.StockTransfer">
+        UPDATE stock_transfer SET status=#{status}, remark=#{remark} WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM stock_transfer WHERE id = #{id}
+    </delete>
+
+</mapper>

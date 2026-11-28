@@ -48,7 +48,7 @@
       </div>
 
       <!-- 农产品表格 -->
-      <el-table :data="filteredProducts" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
+      <el-table :data="pagedProducts" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column prop="name" label="农产品名称" min-width="160">
           <template #default="scope">
@@ -76,6 +76,18 @@
         <el-table-column prop="shelfLifeDays" label="保质期(天)" width="110" align="center">
           <template #default="scope">
             <span v-if="scope.row.shelfLifeDays">{{ scope.row.shelfLifeDays }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="minStock" label="安全库存" width="100" align="center">
+          <template #default="scope">
+            <el-tag v-if="scope.row.minStock" type="warning" size="small">{{ scope.row.minStock }} kg</el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="price" label="参考价" width="100" align="right">
+          <template #default="scope">
+            <span v-if="scope.row.price" class="price-text">¥{{ scope.row.price }}</span>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -148,6 +160,12 @@
         <el-form-item label="保质期(天)" prop="shelfLifeDays">
           <el-input v-model.number="form.shelfLifeDays" type="number" placeholder="请输入保质期天数" />
         </el-form-item>
+        <el-form-item label="安全库存(kg)" prop="minStock">
+          <el-input-number v-model="form.minStock" :min="0" :precision="2" placeholder="低于此值触发预警" style="width: 100%;" />
+        </el-form-item>
+        <el-form-item label="参考价(元)" prop="price">
+          <el-input-number v-model="form.price" :min="0" :precision="2" placeholder="参考单价" style="width: 100%;" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
@@ -177,13 +195,15 @@ const dialogTitle = ref('新增农产品')
 const formRef = ref(null)
 
 const form = reactive({
-  id: '',
+  id: null,
   name: '',
   category: '',
   origin: '',
   unit: '公斤',
   certification: '',
-  shelfLifeDays: ''
+  shelfLifeDays: '',
+  minStock: 50,
+  price: null
 })
 
 const rules = {
@@ -221,6 +241,12 @@ const filteredProducts = computed(() => {
   return list
 })
 
+// 客户端分页
+const pagedProducts = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredProducts.value.slice(start, start + pageSize.value)
+})
+
 const loadProducts = async () => {
   loading.value = true
   try {
@@ -243,7 +269,7 @@ const resetSearch = () => {
 
 const handleAdd = () => {
   dialogTitle.value = '新增农产品'
-  Object.assign(form, { id: '', name: '', category: '', origin: '', unit: '公斤', certification: '', shelfLifeDays: '' })
+  Object.assign(form, { id: null, name: '', category: '', origin: '', unit: '公斤', certification: '', shelfLifeDays: '', minStock: 50, price: null })
   dialogVisible.value = true
 }
 
@@ -271,29 +297,27 @@ const handleDelete = (id) => {
 
 const handleSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        if (form.id) {
-          await api.product.update(form)
-          ElMessage.success('更新农产品成功')
-        } else {
-          await api.product.insert(form)
-          ElMessage.success('新增农产品成功')
-        }
-        dialogVisible.value = false
-        loadProducts()
-      } catch (error) {
-        // 拦截器已弹错误
-      }
+  try {
+    await formRef.value.validate()
+    if (form.id) {
+      await api.product.update(form)
+      ElMessage.success('更新农产品成功')
+    } else {
+      await api.product.insert(form)
+      ElMessage.success('新增农产品成功')
     }
-  })
+    dialogVisible.value = false
+    loadProducts()
+  } catch (error) {
+    // validate 失败或 API 错误
+  }
 }
 
 onMounted(() => { loadProducts() })
 </script>
 
 <style scoped>
+.price-text { color: #e6a23c; font-weight: 600; }
 .products { padding: 0; }
 .products-card { border: none; }
 .products-card :deep(.el-card__header) { padding: 20px 24px; border-bottom: 1px solid #f0f0f0; }
@@ -302,7 +326,7 @@ onMounted(() => { loadProducts() })
 .header-desc { margin: 0; font-size: 13px; color: #909399; }
 .add-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
 .add-btn:hover { background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%); }
-.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; }
+.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; flex-wrap: wrap; }
 .product-info { display: flex; align-items: center; }
 .product-name { font-weight: 500; color: #303133; }
 .pagination { display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f0f0; }

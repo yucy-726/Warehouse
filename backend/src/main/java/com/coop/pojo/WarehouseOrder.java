@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -12,25 +13,31 @@ import java.util.Date;
  */
 public class WarehouseOrder {
     private Integer id;
+    @Size(max = 30, message = "单据号长度不能超过30个字符")
     private String orderNo;
     @NotBlank(message = "请选择单据类型")
+    @Size(max = 10, message = "单据类型长度不能超过10个字符")
     private String type;
     private Integer memberId;
     private Integer customerId;
     @NotNull(message = "请选择产品")
     private Integer productId;
+    @Size(max = 30, message = "批次号长度不能超过30个字符")
     private String batchNo;
     @NotNull(message = "请输入数量")
     @DecimalMin(value = "0.01", message = "数量必须大于0")
     private BigDecimal quantity;
     private BigDecimal unitPrice;
     private BigDecimal totalAmount;
+    @Size(max = 20, message = "状态长度不能超过20个字符")
     private String status;
+    @Size(max = 50, message = "库位长度不能超过50个字符")
     private String location;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date produceDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date expireDate;
+    @Size(max = 500, message = "备注长度不能超过500个字符")
     private String remark;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;

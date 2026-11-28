@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.SettlementRecordMapper">
+
+    <resultMap id="settleMap" type="com.coop.pojo.SettlementRecord">
+        <id property="id" column="id"/>
+        <result property="settleNo" column="settle_no"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="amount" column="amount"/>
+        <result property="method" column="method"/>
+        <result property="status" column="status"/>
+        <result property="settleDate" column="settle_date"/>
+        <result property="memberId" column="member_id"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="memberName" column="member_name"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        sr.id, sr.settle_no, sr.customer_id, sr.order_id, sr.amount,
+        sr.method, sr.status, sr.settle_date, sr.member_id, sr.remark, sr.create_time,
+        c.name AS customer_name, wo.order_no, m.name AS member_name
+    </sql>
+
+    <select id="findById" parameterType="Integer" resultMap="settleMap">
+        SELECT <include refid="baseColumns"/>
+        FROM settlement_record sr
+        LEFT JOIN customer c ON sr.customer_id = c.id
+        LEFT JOIN warehouse_order wo ON sr.order_id = wo.id
+        LEFT JOIN member m ON sr.member_id = m.id
+        WHERE sr.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="settleMap">
+        SELECT <include refid="baseColumns"/>
+        FROM settlement_record sr
+        LEFT JOIN customer c ON sr.customer_id = c.id
+        LEFT JOIN warehouse_order wo ON sr.order_id = wo.id
+        LEFT JOIN member m ON sr.member_id = m.id
+        ORDER BY sr.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.SettlementRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO settlement_record (settle_no, customer_id, order_id, amount, method,
+            status, settle_date, member_id, remark)
+        VALUES (#{settleNo}, #{customerId}, #{orderId}, #{amount}, #{method},
+            #{status}, #{settleDate}, #{memberId}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.SettlementRecord">
+        UPDATE settlement_record SET status=#{status}, method=#{method}, amount=#{amount}, remark=#{remark}
+        WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM settlement_record WHERE id = #{id}
+    </delete>
+
+</mapper>

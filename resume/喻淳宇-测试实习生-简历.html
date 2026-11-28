@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>喻淳宇 - Java 后端开发工程师</title>
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #222; font-size: 9.5pt; line-height: 1.33; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .header-text { flex: 1; text-align: center; padding-right: 6mm; }
+  .header h1 { font-size: 19pt; letter-spacing: 4px; margin-bottom: 2px; }
+  .header .intention { font-size: 10.5pt; color: #444; margin-bottom: 3px; }
+  .header .contact { font-size: 9pt; color: #555; }
+  .photo { width: 21mm; height: 28mm; object-fit: cover; border: 1px solid #d0d0d0; }
+
+  section { margin-bottom: 4px; }
+  h2 {
+    font-size: 11pt; color: #1a4f8b; border-bottom: 1.5px solid #1a4f8b;
+    padding-bottom: 1px; margin-bottom: 4px; letter-spacing: 2px;
+  }
+
+  .edu-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .edu-row .school { font-weight: 600; }
+  .edu-row .school .major { font-weight: 400; color: #444; }
+  .edu-row .date { color: #555; white-space: nowrap; }
+  .edu-note { color: #555; font-size: 9pt; margin-bottom: 2px; }
+
+  ul { padding-left: 1.3em; }
+  li { margin-bottom: 1.5px; text-align: justify; }
+
+  .project { margin-bottom: 6px; }
+  .project:last-child { margin-bottom: 0; }
+  .project-head { display: flex; justify-content: space-between; margin-bottom: 1px; }
+  .project-head .name { font-weight: 600; }
+  .project-head .name .tag { font-weight: 400; color: #666; font-size: 9pt; }
+  .project-head .date { color: #555; white-space: nowrap; }
+  .stack { color: #1a4f8b; font-size: 9pt; margin-bottom: 2px; }
+  .project-intro { margin-bottom: 2px; text-align: justify; }
+  li b { color: #1a4f8b; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-text">
+    <h1>喻 淳 宇</h1>
+    <div class="intention">求职意向：软件测试实习生（2027 届）</div>
+    <div class="contact">电话：157-0085-5827　｜　邮箱：2011628410@qq.com　｜　意向城市：长沙</div>
+  </div>
+  <img class="photo" src="photo.png" alt="证件照">
+</div>
+
+<section>
+  <h2>专业技能</h2>
+  <ul>
+    <li>熟悉<b>软件测试理论与用例设计</b>：测试流程、等价类 / 边界值 / 场景法 / 错误推测法，能独立拆解测试点、编写测试用例并执行回归验证</li>
+    <li>熟悉<b>缺陷管理流程</b>：Bug 提交与跟踪（复现步骤 / 期望实际 / 日志证据）、回归验证闭环；有良好的测试文档与技术文档沉淀习惯</li>
+    <li>熟悉<b>接口测试</b>：Postman / curl 构造请求与断言，熟悉 HTTP 报文结构；独立编写并执行 22 个 API 冒烟测试用例</li>
+    <li><b>开发底子扎实</b>（Java / Spring Boot / MySQL）：能读懂研发代码、协助问题分析定位；熟悉 JUnit + Mockito 单元测试（46 个用例实践），懂白盒测试思路</li>
+    <li>了解<b>自动化与性能测试</b>（Python 脚本、JMeter、Selenium / Appium、ADB / Monkey，正按 Android 车机场景补课）；熟练使用 Git、Linux、Docker，擅长测试用例与文档编写</li>
+  </ul>
+</section>
+
+<section>
+  <h2>项目经历</h2>
+
+  <div class="project">
+    <div class="project-head">
+      <div class="name">酒店管理系统 <span class="tag">（独立完成）</span></div>
+      <div class="date">2025</div>
+    </div>
+    <div class="stack">技术栈：Java · SSM（Spring + SpringMVC + MyBatis）· MySQL</div>
+    <div class="project-intro">项目为酒店前台业务场景的 B/S 管理系统，覆盖客房预订、入住 / 退房、房态管理、用户与员工管理、消费结算等模块。独立完成需求分析、数据库设计、后端开发与测试的完整交付流程。</div>
+    <ul>
+      <li><b>业务闭环：</b>实现客房预订 → 入住登记 → 消费记账 → 退房结算的前台完整业务流程，覆盖酒店日常运营核心场景</li>
+      <li><b>房态流转：</b>设计客房「空闲 / 已预订 / 已入住」状态机，房态随预订、入住、退房操作自动流转，前台可实时掌握房间可用情况</li>
+      <li><b>预订防冲突：</b>预订与入住环节做房间可用性校验，避免同一房间重复预订或状态错乱，保证房态与订单数据一致</li>
+      <li><b>数据层设计：</b>基于 MyBatis 动态 SQL 实现订单多条件查询与分页列表，独立完成数据库表结构设计与 SQL 编写</li>
+    </ul>
+  </div>
+
+  <div class="project">
+    <div class="project-head">
+      <div class="name">合作社农产品仓储管理系统 <span class="tag">（独立完成）</span></div>
+      <div class="date">2026.09</div>
+    </div>
+    <div class="stack">技术栈：Spring Boot 2.7 · MyBatis · MySQL 8 · Spring Security · JWT · Vue 3 · Element Plus · ECharts · Docker · GitHub Actions</div>
+    <div class="project-intro">项目为合作社农产品场景的 B/S 仓储管理系统，覆盖成员、产品、客户、出入库单据、库存预警与数据报表模块。独立完成需求分析、数据库设计、后端接口开发与前端页面联调，并负责全链路质量保障：单元测试、API 冒烟测试与并发场景验证。</div>
+    <ul>
+      <li><b>质量保障：</b>编写 46 个 JUnit + Mockito 单元测试覆盖认证、库存、单据核心链路，API 冒烟测试 22/22 通过，并发场景专项验证；GitHub Actions CI 自动拦截测试失败</li>
+      <li><b>权限体系：</b>设计管理员 / 仓库经理 / 仓储操作员 / 财务审计员四角色 RBAC 模型，基于 Spring Security + JWT 实现登录认证、Token 无感刷新（single-flight 防止并发刷新风暴）及接口级 @PreAuthorize 权限控制</li>
+      <li><b>出入库-库存联动：</b>设计出入库单据状态机（待审核 → 已完成 / 已取消），单据流转自动增减库存；采用 SQL 条件更新（quantity &gt;= ?）保障库存扣减并发安全，配合 @Transactional 保证单据与库存的原子性</li>
+      <li><b>工程化与部署：</b>统一异常处理与参数校验，密码 BCrypt 加密、敏感字段防泄露，外键删除保护；Docker 多阶段构建 + compose 三容器一键部署</li>
+      <li><b>业务预警与可视化：</b>实现基于产品安全库存的动态阈值低库存预警、临期 / 过期批次预警；集成 ECharts 输出出入库趋势、品类分布与金额对比等多维报表</li>
+      <li><b>异常与边界测试：</b>覆盖参数校验、权限越权、非法状态流转等负向场景；踩坑后修正的边界用例（校验异常与绑定异常需拆分处理）已形成用例沉淀</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>自我评价</h2>
+  <ul>
+    <li>独立交付 2 个完整项目（开发 + 测试 + 部署全流程），46 个单测 + 22 个冒烟用例实战，懂研发思路、能高效协助问题定位</li>
+    <li>细心耐心、逻辑清晰，测试记录与踩坑沉淀文档化</li>
+    <li>明确走测试方向，可实习至 2027.06 毕业，期望留用转正</li>
+  </ul>
+</section>
+
+
+<section>
+  <h2>教育背景</h2>
+  <div class="edu-row">
+    <div class="school">湖南涉外经济学院 <span class="major">　软件工程</span></div>
+    <div class="date">2027 年毕业</div>
+  </div>
+</section>
+
+</body>
+</html>

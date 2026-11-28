@@ -35,7 +35,7 @@
         <el-button @click="resetSearch"><el-icon><Refresh /></el-icon>重置</el-button>
       </div>
 
-      <el-table :data="filteredInventory" style="width: 100%" :stripe="true" v-loading="loading">
+      <el-table :data="pagedInventory" style="width: 100%" :stripe="true" v-loading="loading">
         <el-table-column prop="id" label="ID" width="60" />
         <el-table-column prop="productName" label="产品名称" min-width="140">
           <template #default="scope">
@@ -55,7 +55,7 @@
         <el-table-column prop="batchNo" label="批次号" width="150" />
         <el-table-column prop="quantity" label="库存数量" width="130" align="right">
           <template #default="scope">
-            <span :class="{ 'low-stock': scope.row.quantity < 50 }">{{ scope.row.quantity }} {{ scope.row.unit || 'kg' }}</span>
+            <span :class="{ 'low-stock': isLowStock(scope.row) }">{{ scope.row.quantity }} {{ scope.row.unit || 'kg' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="location" label="仓库位置" width="130" />
@@ -134,7 +134,7 @@ const dialogTitle = ref('')
 const formRef = ref(null)
 
 const form = reactive({
-  id: '', productId: '', batchNo: '', quantity: 0, location: '', produceDate: '', expireDate: ''
+  id: null, productId: '', batchNo: '', quantity: 0, location: '', produceDate: '', expireDate: ''
 })
 
 const rules = {
@@ -143,13 +143,21 @@ const rules = {
   quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }]
 }
 
+// 动态低库存判断：使用产品安全库存，无则默认 50
+const isLowStock = (item) => {
+  const product = productOptions.value.find(p => p.id === item.productId)
+  const threshold = product?.minStock ? parseFloat(product.minStock) : 50
+  return parseFloat(item.quantity) < threshold
+}
+
 const stats = computed(() => {
-  const list = inventory.value
-  const totalQty = list.reduce((a, b) => a + (parseFloat(b.quantity) || 0), 0)
-  const products = new Set(list.map(i => i.productId)).size
-  const lowStock = list.filter(i => parseFloat(i.quantity) < 50).length
+  // 排除已出库记录
+  const activeList = inventory.value.filter(i => i.status !== '已出库')
+  const totalQty = activeList.reduce((a, b) => a + (parseFloat(b.quantity) || 0), 0)
+  const products = new Set(activeList.map(i => i.productId)).size
+  const lowStock = activeList.filter(i => isLowStock(i)).length
   return [
-    { label: '总批次', value: list.length, icon: '📦', bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
+    { label: '总批次', value: activeList.length, icon: '📦', bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
     { label: '在库产品', value: products, icon: '🥬', bg: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
     { label: '库存总量', value: totalQty.toFixed(0), icon: '⚖️', bg: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
     { label: '库存预警', value: lowStock, icon: '⚠️', bg: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)' }
@@ -177,6 +185,12 @@ const filteredInventory = computed(() => {
   return list
 })
 
+// 客户端分页
+const pagedInventory = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredInventory.value.slice(start, start + pageSize.value)
+})
+
 const loadAll = async () => {
   loading.value = true
   try {
@@ -198,7 +212,7 @@ const resetSearch = () => { searchQuery.value = ''; statusFilter.value = ''; cur
 
 const handleAdd = () => {
   dialogTitle.value = '手动新增批次'
-  Object.assign(form, { id: '', productId: '', batchNo: '', quantity: 0, location: '', produceDate: '', expireDate: '' })
+  Object.assign(form, { id: null, productId: '', batchNo: '', quantity: 0, location: '', produceDate: '', expireDate: '' })
   dialogVisible.value = true
 }
 
@@ -216,19 +230,18 @@ const handleDelete = (id) => {
 
 const handleSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        if (form.id) {
-          await api.inventory.update(form); ElMessage.success('更新成功')
-        } else {
-          await api.inventory.insert(form); ElMessage.success('新增成功')
-        }
-        dialogVisible.value = false
-        loadAll()
-      } catch (e) {}
+  try {
+    await formRef.value.validate()
+    if (form.id) {
+      await api.inventory.update(form); ElMessage.success('更新成功')
+    } else {
+      await api.inventory.insert(form); ElMessage.success('新增成功')
     }
-  })
+    dialogVisible.value = false
+    loadAll()
+  } catch (e) {
+    // validate 失败或 API 错误
+  }
 }
 
 onMounted(() => { loadAll() })
@@ -247,7 +260,7 @@ onMounted(() => { loadAll() })
 .stat-info { display: flex; flex-direction: column; }
 .stat-value { font-size: 28px; font-weight: bold; }
 .stat-label { font-size: 13px; opacity: 0.9; }
-.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; }
+.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; flex-wrap: wrap; }
 .product-cell { display: flex; align-items: center; gap: 10px; }
 .low-stock { color: #f56c6c; font-weight: bold; }
 .expire-soon { color: #e6a23c; font-weight: bold; }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.QualityInspectionMapper">
+
+    <select id="findAll" resultType="map">
+        SELECT qi.*, p.name AS product_name, m.name AS inspector_name
+        FROM quality_inspection qi
+        LEFT JOIN product p ON qi.product_id = p.id
+        LEFT JOIN member m ON qi.inspector_id = m.id
+        ORDER BY qi.id DESC
+    </select>
+
+    <select id="findById" parameterType="Integer" resultType="map">
+        SELECT qi.*, p.name AS product_name, m.name AS inspector_name
+        FROM quality_inspection qi
+        LEFT JOIN product p ON qi.product_id = p.id
+        LEFT JOIN member m ON qi.inspector_id = m.id
+        WHERE qi.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="map">
+        INSERT INTO quality_inspection (inspect_no, product_id, batch_no, order_id, inspector_id,
+            result, quality_score, inspect_date, remark)
+        VALUES (#{inspectNo}, #{productId}, #{batchNo}, #{orderId}, #{inspectorId},
+            #{result}, #{qualityScore}, #{inspectDate}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="map">
+        UPDATE quality_inspection SET result=#{result}, quality_score=#{qualityScore}, remark=#{remark}
+        WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM quality_inspection WHERE id = #{id}
+    </delete>
+
+</mapper>

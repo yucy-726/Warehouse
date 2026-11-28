@@ -7,6 +7,7 @@ import com.coop.pojo.Customer;
 import com.coop.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,11 +33,13 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional
     public void insert(Customer customer) {
         customerMapper.insert(customer);
     }
 
     @Override
+    @Transactional
     public void update(Customer customer) {
         if (customer.getId() == null) throw new BizException("客户ID不能为空");
         findById(customer.getId());
@@ -44,6 +47,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional
     public void delete(Integer id) {
         if (id == null) throw new BizException("客户ID不能为空");
         findById(id);

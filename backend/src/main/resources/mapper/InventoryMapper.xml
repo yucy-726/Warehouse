@@ -74,10 +74,45 @@
     <update id="subQuantity">
         UPDATE inventory SET quantity = quantity - #{qty}
         WHERE product_id = #{productId} AND batch_no = #{batchNo}
+          AND quantity >= #{qty}
     </update>
 
     <select id="countByProduct" parameterType="Integer" resultType="int">
         SELECT COUNT(*) FROM inventory WHERE product_id = #{productId}
+    </select>
+
+    <!-- 低库存预警：当前库存低于产品安全库存的批次 -->
+    <select id="findLowStock" resultMap="inventoryMap">
+        SELECT <include refid="baseColumns"/>, p.min_stock
+        FROM inventory i
+        LEFT JOIN product p ON i.product_id = p.id
+        WHERE i.status != '已出库'
+          AND p.min_stock IS NOT NULL
+          AND i.quantity &lt; p.min_stock
+        ORDER BY i.quantity ASC
+    </select>
+
+    <!-- 临期预警：即将过期的库存批次 -->
+    <select id="findExpiringSoon" resultMap="inventoryMap">
+        SELECT <include refid="baseColumns"/>
+        FROM inventory i
+        LEFT JOIN product p ON i.product_id = p.id
+        WHERE i.status != '已出库'
+          AND i.expire_date IS NOT NULL
+          AND i.expire_date &lt;= DATE_ADD(CURDATE(), INTERVAL #{days} DAY)
+          AND i.expire_date >= CURDATE()
+        ORDER BY i.expire_date ASC
+    </select>
+
+    <!-- 已过期库存 -->
+    <select id="findExpired" resultMap="inventoryMap">
+        SELECT <include refid="baseColumns"/>
+        FROM inventory i
+        LEFT JOIN product p ON i.product_id = p.id
+        WHERE i.status != '已出库'
+          AND i.expire_date IS NOT NULL
+          AND i.expire_date &lt; CURDATE()
+        ORDER BY i.expire_date ASC
     </select>
 
 </mapper>

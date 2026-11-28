@@ -14,4 +14,7 @@ public interface InventoryService {
     void delete(Integer id);
     void stockIn(Integer productId, String batchNo, BigDecimal qty, String location, Date produceDate, Date expireDate);
     void stockOut(Integer productId, String batchNo, BigDecimal qty);
+    List<Inventory> findLowStock();
+    List<Inventory> findExpiringSoon(int days);
+    List<Inventory> findExpired();
 }

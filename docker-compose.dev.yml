@@ -1,0 +1,19 @@
+# 开发环境：仅启动 MySQL
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: coop-mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: coop_storage
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-dev-data:/var/lib/mysql
+      - ./backend/src/main/resources/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+
+volumes:
+  mysql-dev-data:

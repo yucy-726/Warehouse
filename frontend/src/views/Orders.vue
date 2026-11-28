@@ -32,11 +32,21 @@
           <el-option label="已完成" value="DONE" />
           <el-option label="已取消" value="CANCELLED" />
         </el-select>
+        <el-date-picker
+          v-model="dateRange"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          value-format="YYYY-MM-DD"
+          style="width: 260px;"
+          clearable
+        />
         <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>搜索</el-button>
         <el-button @click="resetSearch"><el-icon><Refresh /></el-icon>重置</el-button>
       </div>
 
-      <el-table :data="filteredOrders" style="width: 100%" :stripe="true" v-loading="loading">
+      <el-table :data="pagedOrders" style="width: 100%" :stripe="true" v-loading="loading">
         <el-table-column prop="orderNo" label="单据号" width="170" fixed />
         <el-table-column prop="type" label="类型" width="80" align="center">
           <template #default="scope">
@@ -187,6 +197,13 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { Search, Refresh, Download, Upload } from '@element-plus/icons-vue'
 import api from '../api'
+import { useAuthStore } from '@/stores/auth'
+
+const authStore = useAuthStore()
+const loadAllAndRefresh = async () => {
+  await loadAll()
+  authStore.refreshPendingCount()
+}
 
 const orders = ref([])
 const productOptions = ref([])
@@ -196,6 +213,7 @@ const inventoryOptions = ref([])
 const searchQuery = ref('')
 const typeFilter = ref('')
 const statusFilter = ref('')
+const dateRange = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const loading = ref(false)
@@ -204,7 +222,7 @@ const dialogTitle = ref('')
 const formRef = ref(null)
 
 const form = reactive({
-  id: '', type: 'IN', memberId: '', customerId: '', productId: '',
+  id: null, type: 'IN', memberId: '', customerId: '', productId: '',
   batchNo: '', quantity: 1, unitPrice: 0, location: '', produceDate: '', expireDate: '', remark: ''
 })
 
@@ -230,7 +248,7 @@ const rules = computed(() => ({
 const availableBatches = computed(() => {
   if (!form.productId) return []
   return inventoryOptions.value.filter(
-    b => b.productId === form.productId && parseFloat(b.quantity) > 0 && b.status === '正常'
+    b => b.productId === form.productId && parseFloat(b.quantity) > 0 && b.status !== '已出库'
   )
 })
 
@@ -255,7 +273,20 @@ const filteredOrders = computed(() => {
   }
   if (typeFilter.value) list = list.filter(o => o.type === typeFilter.value)
   if (statusFilter.value) list = list.filter(o => o.status === statusFilter.value)
+  if (dateRange.value && dateRange.value.length === 2) {
+    const [start, end] = dateRange.value
+    list = list.filter(o => {
+      const d = o.createTime?.slice(0, 10)
+      return d >= start && d <= end
+    })
+  }
   return list
+})
+
+// 客户端分页
+const pagedOrders = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredOrders.value.slice(start, start + pageSize.value)
 })
 
 const loadAll = async () => {
@@ -281,12 +312,12 @@ const loadAll = async () => {
 }
 
 const handleSearch = () => { currentPage.value = 1 }
-const resetSearch = () => { searchQuery.value = ''; typeFilter.value = ''; statusFilter.value = ''; currentPage.value = 1 }
+const resetSearch = () => { searchQuery.value = ''; typeFilter.value = ''; statusFilter.value = ''; dateRange.value = null; currentPage.value = 1 }
 
 const handleAdd = (type) => {
   dialogTitle.value = type === 'IN' ? '新建入库单' : '新建出库单'
   Object.assign(form, {
-    id: '', type, memberId: '', customerId: '', productId: '',
+    id: null, type, memberId: '', customerId: '', productId: '',
     batchNo: '', quantity: 1, unitPrice: 0,
     location: '', produceDate: '', expireDate: '', remark: ''
   })
@@ -308,42 +339,39 @@ const onProductChange = () => {
 
 const handleApprove = (row) => {
   ElMessageBox.confirm(`审核通过单据 ${row.orderNo}？`, '提示', { type: 'warning' }).then(async () => {
-    try { await api.order.approve(row.id); ElMessage.success('审核通过'); loadAll() } catch (e) {}
+    try { await api.order.approve(row.id); ElMessage.success('审核通过'); loadAllAndRefresh() } catch (e) {}
   }).catch(() => {})
 }
 
 const handleComplete = (row) => {
   ElMessageBox.confirm(`完成单据 ${row.orderNo}？执行后将${row.type === 'IN' ? '增加' : '减少'}库存！`, '提示', { type: 'warning' }).then(async () => {
-    try { await api.order.complete(row.id); ElMessage.success('操作成功，库存已更新'); loadAll() } catch (e) {}
+    try { await api.order.complete(row.id); ElMessage.success('操作成功，库存已更新'); loadAllAndRefresh() } catch (e) {}
   }).catch(() => {})
 }
 
 const handleCancel = (row) => {
   ElMessageBox.confirm(`取消单据 ${row.orderNo}？`, '提示', { type: 'warning' }).then(async () => {
-    try { await api.order.cancel(row.id); ElMessage.success('已取消'); loadAll() } catch (e) {}
+    try { await api.order.cancel(row.id); ElMessage.success('已取消'); loadAllAndRefresh() } catch (e) {}
   }).catch(() => {})
 }
 
 const handleDelete = (id) => {
   ElMessageBox.confirm('确定删除此单据？', '提示', { type: 'warning' }).then(async () => {
-    try { await api.order.delete(id); ElMessage.success('删除成功'); loadAll() } catch (e) {}
+    try { await api.order.delete(id); ElMessage.success('删除成功'); loadAllAndRefresh() } catch (e) {}
   }).catch(() => {})
 }
 
 const handleSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        await api.order.insert({ ...form })
-        ElMessage.success('单据创建成功')
-        dialogVisible.value = false
-        loadAll()
-      } catch (error) {
-        // 拦截器已处理
-      }
-    }
-  })
+  try {
+    await formRef.value.validate()
+    await api.order.insert({ ...form, totalAmount: parseFloat(totalAmount.value) || 0 })
+    ElMessage.success('单据创建成功')
+    dialogVisible.value = false
+    loadAll()
+  } catch (error) {
+    // validate 失败或 API 错误
+  }
 }
 
 onMounted(() => { loadAll() })
@@ -357,7 +385,7 @@ onMounted(() => { loadAll() })
 .header-left h3 { margin: 0 0 4px 0; font-size: 18px; font-weight: 600; color: #303133; }
 .header-desc { margin: 0; font-size: 13px; color: #909399; }
 .header-actions { display: flex; gap: 10px; }
-.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; }
+.search-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f5f7fa; border-radius: 8px; flex-wrap: wrap; }
 .pagination { display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
 .batch-empty-tip { font-size: 12px; color: #e6a23c; line-height: 1.6; }
 </style>

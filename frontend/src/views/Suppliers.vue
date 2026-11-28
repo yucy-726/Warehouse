@@ -41,7 +41,7 @@
       </div>
 
       <!-- 客户表格 -->
-      <el-table :data="filteredCustomers" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
+      <el-table :data="pagedCustomers" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column prop="name" label="客户名称" min-width="160">
           <template #default="scope">
@@ -156,7 +156,7 @@ const dialogTitle = ref('新增客户')
 const formRef = ref(null)
 
 const form = reactive({
-  id: '',
+  id: null,
   name: '',
   type: '',
   contact: '',
@@ -189,6 +189,12 @@ const filteredCustomers = computed(() => {
   return list
 })
 
+// 客户端分页
+const pagedCustomers = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredCustomers.value.slice(start, start + pageSize.value)
+})
+
 const loadCustomers = async () => {
   loading.value = true
   try {
@@ -206,13 +212,21 @@ const resetSearch = () => { searchQuery.value = ''; typeFilter.value = ''; curre
 
 const handleAdd = () => {
   dialogTitle.value = '新增客户'
-  Object.assign(form, { id: '', name: '', type: '', contact: '', phone: '', address: '', creditLevel: 'B' })
+  Object.assign(form, { id: null, name: '', type: '', contact: '', phone: '', address: '', creditLevel: 'B' })
   dialogVisible.value = true
 }
 
 const handleEdit = (row) => {
   dialogTitle.value = '编辑客户'
-  Object.assign(form, { ...row })
+  Object.assign(form, {
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    contact: row.contact,
+    phone: row.phone,
+    address: row.address,
+    creditLevel: row.creditLevel
+  })
   dialogVisible.value = true
 }
 
@@ -234,23 +248,20 @@ const handleDelete = (id) => {
 
 const handleSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        if (form.id) {
-          await api.customer.update(form)
-          ElMessage.success('更新客户成功')
-        } else {
-          await api.customer.insert(form)
-          ElMessage.success('新增客户成功')
-        }
-        dialogVisible.value = false
-        loadCustomers()
-      } catch (error) {
-        // 拦截器已弹错误
-      }
+  try {
+    await formRef.value.validate()
+    if (form.id) {
+      await api.customer.update(form)
+      ElMessage.success('更新客户成功')
+    } else {
+      await api.customer.insert(form)
+      ElMessage.success('新增客户成功')
     }
-  })
+    dialogVisible.value = false
+    loadCustomers()
+  } catch (error) {
+    // validate 失败或 API 错误
+  }
 }
 
 onMounted(() => { loadCustomers() })

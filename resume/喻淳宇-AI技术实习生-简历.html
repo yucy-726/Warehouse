@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>喻淳宇 - AI 技术实习生</title>
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #222; font-size: 10pt; line-height: 1.36; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .header-text { flex: 1; text-align: center; padding-right: 6mm; }
+  .header h1 { font-size: 19pt; letter-spacing: 4px; margin-bottom: 2px; }
+  .header .intention { font-size: 10.5pt; color: #444; margin-bottom: 3px; }
+  .header .contact { font-size: 9pt; color: #555; }
+  .photo { width: 22mm; height: 29mm; object-fit: cover; border: 1px solid #d0d0d0; }
+
+  section { margin-bottom: 5px; }
+  h2 {
+    font-size: 11pt; color: #1a4f8b; border-bottom: 1.5px solid #1a4f8b;
+    padding-bottom: 1px; margin-bottom: 4px; letter-spacing: 2px;
+  }
+
+  .edu-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .edu-row .school { font-weight: 600; }
+  .edu-row .school .major { font-weight: 400; color: #444; }
+  .edu-row .date { color: #555; white-space: nowrap; }
+  .edu-note { color: #555; font-size: 9pt; margin-bottom: 2px; }
+
+  ul { padding-left: 1.3em; }
+  li { margin-bottom: 2px; text-align: justify; }
+
+  .project { margin-bottom: 6px; }
+  .project:last-child { margin-bottom: 0; }
+  .project-head { display: flex; justify-content: space-between; margin-bottom: 1px; }
+  .project-head .name { font-weight: 600; }
+  .project-head .name .tag { font-weight: 400; color: #666; font-size: 9pt; }
+  .project-head .date { color: #555; white-space: nowrap; }
+  .stack { color: #1a4f8b; font-size: 9pt; margin-bottom: 2px; }
+  .project-intro { margin-bottom: 2px; text-align: justify; }
+  li b { color: #1a4f8b; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-text">
+    <h1>喻 淳 宇</h1>
+    <div class="intention">求职意向：AI 技术实习生</div>
+    <div class="contact">电话：157-0085-5827　｜　邮箱：2011628410@qq.com　｜　意向城市：长沙</div>
+  </div>
+  <img class="photo" src="photo.png" alt="证件照">
+</div>
+
+<section>
+  <h2>专业技能与优势</h2>
+  <ul>
+    <li><b>AI 工具深度使用者</b>：DeepSeek、Claude Code 等大模型工具深度融入日常工作流——需求整理、文档撰写、编码开发、数据核对均借助 AI 提效，同时对 AI 产出做人工校验把关（面试可现场演示）</li>
+    <li><b>自动化与提效实践</b>：编写 bash / Python 脚本实现接口测试自动化与批量处理（22 个 API 冒烟用例自动执行）；善于从重复工作中提炼规律，沉淀为可复用的文档与流程</li>
+    <li><b>开发与数据库基础</b>：熟悉 Java、Python 脚本、MySQL 数据库操作；了解大模型应用开发（LLM API / Prompt 工程 / RAG），能参与业务系统功能开发与迭代</li>
+    <li><b>业务对接与文档输出</b>：2 个独立项目均从需求整理、流程跟进做起，擅长数据核对与文档撰写（需求文档 / 使用手册 / 测试报告）</li>
+    <li><b>前端基础</b>：了解 Vue 3、ECharts，能看懂并修改前端页面</li>
+    <li><b>稳定性强</b>：可连续实习至 2027 年 6 月毕业</li>
+  </ul>
+</section>
+
+<section>
+  <h2>项目经历</h2>
+
+  <div class="project">
+    <div class="project-head">
+      <div class="name">合作社农产品仓储管理系统 <span class="tag">（独立完成）</span></div>
+      <div class="date">2026.09</div>
+    </div>
+    <div class="stack">产品：面向农产品合作社的管理软件（成员 / 产品 / 客户 / 出入库 / 库存预警 / 经营报表），独立完成需求整理、系统开发、数据核对与文档输出全流程</div>
+    <ul>
+      <li><b>业务需求整理：</b>深入调研业务场景形成需求文档，梳理出入库、库存预警、经营报表等业务流程并落地成系统功能</li>
+      <li><b>数据核对与质量把关：</b>库存数据一致性专项验证（并发场景核对：成功 + 失败笔数 = 总请求数）；46 个单元测试 + 22 个 API 冒烟用例脚本化自动执行</li>
+      <li><b>AI 提效实践：</b>开发全程用 DeepSeek / Claude Code 辅助需求拆解、编码与测试，沉淀踩坑知识库与可复用文档，形成个人 AI 提效工作流</li>
+    </ul>
+  </div>
+
+  <div class="project">
+    <div class="project-head">
+      <div class="name">酒店管理系统 <span class="tag">（独立完成）</span></div>
+      <div class="date">2025</div>
+    </div>
+    <div class="stack">产品：面向酒店前台业务的管理软件（客房预订 → 入住 → 消费 → 结算闭环），独立完成需求沟通、开发、测试与交付</div>
+    <ul>
+      <li>从真实业务流程出发完成需求整理与功能设计，交付后输出使用文档与答疑材料</li>
+      <li>独立完成系统配置与数据表设计，注重数据准确性的核对与校验</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>自我评价</h2>
+  <ul>
+    <li>AI 工具深度使用者，乐于用 AI + 脚本把重复工作自动化（面试可现场演示 AI 提效工作流）</li>
+    <li>不排斥枯燥业务，有耐心，善于从重复工作中寻找规律并沉淀为标准流程</li>
+    <li>沟通表达清晰，愿意和业务方打交道；可实习至 2027.06 毕业，期望长期发展</li>
+  </ul>
+</section>
+
+
+<section>
+  <h2>教育背景</h2>
+  <div class="edu-row">
+    <div class="school">湖南涉外经济学院 <span class="major">　软件工程</span></div>
+    <div class="date">2027 年毕业</div>
+  </div>
+</section>
+
+</body>
+</html>

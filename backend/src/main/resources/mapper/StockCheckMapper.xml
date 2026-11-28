@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.StockCheckMapper">
+
+    <resultMap id="checkMap" type="com.coop.pojo.StockCheck">
+        <id property="id" column="id"/>
+        <result property="checkNo" column="check_no"/>
+        <result property="memberId" column="member_id"/>
+        <result property="status" column="status"/>
+        <result property="totalDiff" column="total_diff"/>
+        <result property="remark" column="remark"/>
+        <result property="checkDate" column="check_date"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="memberName" column="member_name"/>
+    </resultMap>
+
+    <resultMap id="itemMap" type="com.coop.pojo.StockCheckItem">
+        <id property="id" column="id"/>
+        <result property="checkId" column="check_id"/>
+        <result property="inventoryId" column="inventory_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="bookQty" column="book_qty"/>
+        <result property="actualQty" column="actual_qty"/>
+        <result property="diffQty" column="diff_qty"/>
+        <result property="remark" column="remark"/>
+        <result property="productName" column="product_name"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Integer" resultMap="checkMap">
+        SELECT sc.*, m.name AS member_name
+        FROM stock_check sc LEFT JOIN member m ON sc.member_id = m.id
+        WHERE sc.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="checkMap">
+        SELECT sc.*, m.name AS member_name
+        FROM stock_check sc LEFT JOIN member m ON sc.member_id = m.id
+        ORDER BY sc.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.StockCheck" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stock_check (check_no, member_id, status, total_diff, remark, check_date)
+        VALUES (#{checkNo}, #{memberId}, #{status}, #{totalDiff}, #{remark}, #{checkDate})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.StockCheck">
+        UPDATE stock_check SET status=#{status}, total_diff=#{totalDiff}, remark=#{remark} WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM stock_check WHERE id = #{id}
+    </delete>
+
+    <insert id="insertItem" parameterType="com.coop.pojo.StockCheckItem">
+        INSERT INTO stock_check_item (check_id, inventory_id, product_id, batch_no, book_qty, actual_qty, remark)
+        VALUES (#{checkId}, #{inventoryId}, #{productId}, #{batchNo}, #{bookQty}, #{actualQty}, #{remark})
+    </insert>
+
+    <select id="findItemsByCheckId" parameterType="Integer" resultMap="itemMap">
+        SELECT sci.*, p.name AS product_name
+        FROM stock_check_item sci LEFT JOIN product p ON sci.product_id = p.id
+        WHERE sci.check_id = #{checkId}
+    </select>
+
+    <delete id="deleteItemsByCheckId" parameterType="Integer">
+        DELETE FROM stock_check_item WHERE check_id = #{checkId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.PurchaseOrderMapper">
+
+    <resultMap id="poMap" type="com.coop.pojo.PurchaseOrder">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="status" column="status"/>
+        <result property="expectDate" column="expect_date"/>
+        <result property="actualDate" column="actual_date"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="memberName" column="member_name"/>
+        <result property="productName" column="product_name"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        po.id, po.order_no, po.supplier_id, po.member_id, po.product_id,
+        po.quantity, po.unit_price, po.total_amount, po.status,
+        po.expect_date, po.actual_date, po.remark, po.create_time, po.update_time,
+        s.name AS supplier_name, m.name AS member_name, p.name AS product_name
+    </sql>
+
+    <select id="findById" parameterType="Integer" resultMap="poMap">
+        SELECT <include refid="baseColumns"/>
+        FROM purchase_order po
+        LEFT JOIN supplier s ON po.supplier_id = s.id
+        LEFT JOIN member m ON po.member_id = m.id
+        LEFT JOIN product p ON po.product_id = p.id
+        WHERE po.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="poMap">
+        SELECT <include refid="baseColumns"/>
+        FROM purchase_order po
+        LEFT JOIN supplier s ON po.supplier_id = s.id
+        LEFT JOIN member m ON po.member_id = m.id
+        LEFT JOIN product p ON po.product_id = p.id
+        ORDER BY po.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.PurchaseOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO purchase_order (order_no, supplier_id, member_id, product_id, quantity,
+            unit_price, total_amount, status, expect_date, actual_date, remark)
+        VALUES (#{orderNo}, #{supplierId}, #{memberId}, #{productId}, #{quantity},
+            #{unitPrice}, #{totalAmount}, #{status}, #{expectDate}, #{actualDate}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.PurchaseOrder">
+        UPDATE purchase_order SET supplier_id=#{supplierId}, member_id=#{memberId}, product_id=#{productId},
+            quantity=#{quantity}, unit_price=#{unitPrice}, total_amount=#{totalAmount}, status=#{status},
+            expect_date=#{expectDate}, actual_date=#{actualDate}, remark=#{remark}
+        WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM purchase_order WHERE id = #{id}
+    </delete>
+
+    <select id="countBySupplier" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM purchase_order WHERE supplier_id = #{id} AND status != 'CANCELLED'
+    </select>
+
+    <select id="countByProduct" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM purchase_order WHERE product_id = #{id} AND status != 'CANCELLED'
+    </select>
+
+</mapper>

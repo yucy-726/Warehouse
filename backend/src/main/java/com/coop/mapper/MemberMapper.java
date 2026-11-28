@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface MemberMapper {
     Member findById(Integer id);
+    Member findByUsername(String username);
     List<Member> findAll();
     void insert(Member member);
     void update(Member member);

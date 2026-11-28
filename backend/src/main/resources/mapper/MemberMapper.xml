@@ -19,6 +19,10 @@
         SELECT * FROM member WHERE id = #{id}
     </select>
 
+    <select id="findByUsername" parameterType="String" resultMap="memberMap">
+        SELECT * FROM member WHERE username = #{username}
+    </select>
+
     <select id="findAll" resultMap="memberMap">
         SELECT * FROM member ORDER BY id DESC
     </select>
@@ -35,7 +39,9 @@
             join_date = #{joinDate},
             crop_type = #{cropType},
             username = #{username},
-            password = #{password},
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
             role = #{role}
         WHERE id = #{id}
     </update>

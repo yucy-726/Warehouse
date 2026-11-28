@@ -18,7 +18,7 @@
       <div class="search-bar">
         <el-input
           v-model="searchQuery"
-          placeholder="搜索姓名、电话、作物类型..."
+          placeholder="搜索姓名、电话..."
           :prefix-icon="Search"
           clearable
           style="width: 320px;"
@@ -35,7 +35,7 @@
       </div>
 
       <!-- 成员表格 -->
-      <el-table :data="filteredMembers" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
+      <el-table :data="pagedMembers" style="width: 100%" :stripe="true" :border="true" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" align="center" />
         <el-table-column prop="name" label="姓名" min-width="120">
           <template #default="scope">
@@ -51,12 +51,6 @@
         <el-table-column prop="joinDate" label="入社日期" min-width="120">
           <template #default="scope">
             {{ formatDate(scope.row.joinDate) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="cropType" label="作物类型" width="120" align="center">
-          <template #default="scope">
-            <el-tag v-if="scope.row.cropType" type="success" size="small">{{ scope.row.cropType }}</el-tag>
-            <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column prop="username" label="账号" min-width="120" />
@@ -117,15 +111,6 @@
             style="width: 100%;"
           />
         </el-form-item>
-        <el-form-item label="作物类型" prop="cropType">
-          <el-select v-model="form.cropType" placeholder="请选择作物类型" clearable style="width: 100%;">
-            <el-option label="粮食" value="粮食" />
-            <el-option label="蔬菜" value="蔬菜" />
-            <el-option label="水果" value="水果" />
-            <el-option label="肉禽" value="肉禽" />
-            <el-option label="水产" value="水产" />
-          </el-select>
-        </el-form-item>
         <el-form-item label="登录账号" prop="username">
           <el-input v-model="form.username" placeholder="请输入登录账号" />
         </el-form-item>
@@ -134,9 +119,10 @@
         </el-form-item>
         <el-form-item label="角色" prop="role">
           <el-select v-model="form.role" placeholder="请选择角色" style="width: 100%;">
-            <el-option label="管理员" value="ADMIN" />
-            <el-option label="负责人" value="LEADER" />
-            <el-option label="普通成员" value="MEMBER" />
+            <el-option label="系统管理员" value="ADMIN" />
+            <el-option label="仓库经理" value="MANAGER" />
+            <el-option label="仓储操作员" value="OPERATOR" />
+            <el-option label="财务审计员" value="AUDITOR" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -172,14 +158,13 @@ const dialogTitle = ref('新增成员')
 const formRef = ref(null)
 
 const form = reactive({
-  id: '',
+  id: null,
   name: '',
   phone: '',
   joinDate: '',
-  cropType: '',
   username: '',
   password: '',
-  role: 'MEMBER'
+  role: 'OPERATOR'
 })
 
 const rules = {
@@ -207,19 +192,31 @@ const filteredMembers = computed(() => {
   return members.value.filter(m =>
     (m.name && m.name.toLowerCase().includes(kw)) ||
     (m.phone && m.phone.includes(kw)) ||
-    (m.cropType && m.cropType.toLowerCase().includes(kw))
+    (m.username && m.username.toLowerCase().includes(kw))
   )
 })
 
+// 客户端分页
+const pagedMembers = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredMembers.value.slice(start, start + pageSize.value)
+})
+
 // 角色展示
+const ROLE_MAP = {
+  ADMIN: '系统管理员', MANAGER: '仓库经理', OPERATOR: '仓储操作员', AUDITOR: '财务审计员',
+  LEADER: '仓库经理', MEMBER: '仓储操作员' // 兼容旧值
+}
+const ROLE_TAG = { ADMIN: 'danger', MANAGER: 'warning', OPERATOR: 'success', AUDITOR: 'info' }
+
 const roleLabel = (role) => {
-  const map = { ADMIN: '管理员', LEADER: '负责人', MEMBER: '普通成员' }
-  return map[role] || role || '-'
+  const key = String(role ?? '').replace(/\s/g, '').toUpperCase()
+  return ROLE_MAP[key] || '未知'
 }
 
 const roleTagType = (role) => {
-  const map = { ADMIN: 'danger', LEADER: 'warning', MEMBER: 'info' }
-  return map[role] || 'info'
+  const key = String(role ?? '').replace(/\s/g, '').toUpperCase()
+  return ROLE_TAG[key] || 'info'
 }
 
 // 日期格式化
@@ -260,14 +257,13 @@ const resetSearch = () => {
 const handleAdd = () => {
   dialogTitle.value = '新增成员'
   Object.assign(form, {
-    id: '',
+    id: null,
     name: '',
     phone: '',
     joinDate: '',
-    cropType: '',
     username: '',
     password: '',
-    role: 'MEMBER'
+    role: 'OPERATOR'
   })
   dialogVisible.value = true
 }
@@ -280,7 +276,6 @@ const handleEdit = (row) => {
     name: row.name,
     phone: row.phone,
     joinDate: row.joinDate ? formatDate(row.joinDate) : '',
-    cropType: row.cropType,
     username: row.username,
     password: '',
     role: row.role
@@ -311,28 +306,22 @@ const handleDelete = (id) => {
 // 提交表单
 const handleSubmit = async () => {
   if (!formRef.value) return
-
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        if (form.id) {
-          // 编辑：密码为空则不传
-          const payload = { ...form }
-          if (!payload.password) delete payload.password
-          await api.member.update(payload)
-          ElMessage.success('更新成员成功')
-        } else {
-          await api.member.insert(form)
-          ElMessage.success('新增成员成功')
-        }
-        dialogVisible.value = false
-        loadMembers()
-      } catch (error) {
-        // 拦截器已弹错误提示
-        console.error('操作失败:', error)
-      }
+  try {
+    await formRef.value.validate()
+    if (form.id) {
+      const payload = { ...form }
+      if (!payload.password) delete payload.password
+      await api.member.update(payload)
+      ElMessage.success('更新成员成功')
+    } else {
+      await api.member.insert(form)
+      ElMessage.success('新增成员成功')
     }
-  })
+    dialogVisible.value = false
+    loadMembers()
+  } catch (error) {
+    // validate 失败或 API 错误，拦截器已弹错误提示
+  }
 }
 
 // 组件加载时获取成员列表
@@ -391,6 +380,7 @@ onMounted(() => {
   padding: 16px;
   background: #f5f7fa;
   border-radius: 8px;
+  flex-wrap: wrap;
 }
 
 .user-info {

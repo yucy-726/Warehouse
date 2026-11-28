@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coop.mapper.ReturnOrderMapper">
+
+    <resultMap id="returnMap" type="com.coop.pojo.ReturnOrder">
+        <id property="id" column="id"/>
+        <result property="returnNo" column="return_no"/>
+        <result property="orderId" column="order_id"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="quantity" column="quantity"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="memberId" column="member_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="memberName" column="member_name"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        ro.id, ro.return_no, ro.order_id, ro.customer_id, ro.product_id,
+        ro.batch_no, ro.quantity, ro.reason, ro.status, ro.member_id, ro.create_time,
+        c.name AS customer_name, p.name AS product_name,
+        wo.order_no, m.name AS member_name
+    </sql>
+
+    <select id="findById" parameterType="Integer" resultMap="returnMap">
+        SELECT <include refid="baseColumns"/>
+        FROM return_order ro
+        LEFT JOIN customer c ON ro.customer_id = c.id
+        LEFT JOIN product p ON ro.product_id = p.id
+        LEFT JOIN warehouse_order wo ON ro.order_id = wo.id
+        LEFT JOIN member m ON ro.member_id = m.id
+        WHERE ro.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="returnMap">
+        SELECT <include refid="baseColumns"/>
+        FROM return_order ro
+        LEFT JOIN customer c ON ro.customer_id = c.id
+        LEFT JOIN product p ON ro.product_id = p.id
+        LEFT JOIN warehouse_order wo ON ro.order_id = wo.id
+        LEFT JOIN member m ON ro.member_id = m.id
+        ORDER BY ro.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.coop.pojo.ReturnOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO return_order (return_no, order_id, customer_id, product_id, batch_no,
+            quantity, reason, status, member_id)
+        VALUES (#{returnNo}, #{orderId}, #{customerId}, #{productId}, #{batchNo},
+            #{quantity}, #{reason}, #{status}, #{memberId})
+    </insert>
+
+    <update id="update" parameterType="com.coop.pojo.ReturnOrder">
+        UPDATE return_order SET status=#{status}, reason=#{reason} WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM return_order WHERE id = #{id}
+    </delete>
+
+</mapper>

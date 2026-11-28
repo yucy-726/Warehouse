@@ -2,6 +2,7 @@ package com.coop.pojo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.util.Date;
 
 /**
@@ -10,11 +11,17 @@ import java.util.Date;
 public class Customer {
     private Integer id;
     @NotBlank(message = "客户名称不能为空")
+    @Size(min = 1, max = 100, message = "客户名称长度为1-100个字符")
     private String name;
+    @Size(max = 30, message = "客户类型长度不能超过30个字符")
     private String type;
+    @Size(max = 50, message = "联系人长度不能超过50个字符")
     private String contact;
+    @Size(max = 20, message = "联系电话长度不能超过20个字符")
     private String phone;
+    @Size(max = 200, message = "地址长度不能超过200个字符")
     private String address;
+    @Size(max = 10, message = "信用等级长度不能超过10个字符")
     private String creditLevel;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;

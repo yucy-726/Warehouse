@@ -2,14 +2,17 @@ package com.coop.service.impl;
 
 import com.coop.common.BizException;
 import com.coop.mapper.WarehouseOrderMapper;
+import com.coop.mq.StockEvent;
+import com.coop.mq.StockEventPublisher;
 import com.coop.pojo.WarehouseOrder;
 import com.coop.service.InventoryService;
 import com.coop.service.WarehouseOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -22,6 +25,9 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
 
     @Autowired
     private InventoryService inventoryService;
+
+    @Autowired
+    private StockEventPublisher stockEventPublisher;
 
     @Override
     public WarehouseOrder findById(Integer id) {
@@ -84,6 +90,9 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
         if ("DONE".equals(order.getStatus())) {
             throw new BizException("已完成单据不可删除，如需撤销请先处理库存");
         }
+        if ("APPROVED".equals(order.getStatus())) {
+            throw new BizException("已审核单据不可删除，请先取消");
+        }
         warehouseOrderMapper.delete(id);
     }
 
@@ -102,8 +111,7 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
     public void complete(Integer id) {
         WarehouseOrder order = warehouseOrderMapper.findById(id);
         if (order == null) throw new BizException("单据不存在");
-        if ("DONE".equals(order.getStatus())) throw new BizException("单据已完成，不可重复操作");
-        if ("CANCELLED".equals(order.getStatus())) throw new BizException("单据已取消，不可操作");
+        if (!"APPROVED".equals(order.getStatus())) throw new BizException("只有已审核状态可以执行完成操作");
 
         if ("IN".equals(order.getType())) {
             inventoryService.stockIn(
@@ -118,6 +126,8 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
 
         order.setStatus("DONE");
         warehouseOrderMapper.update(order);
+        // 库存变更完成，事务提交后投递 MQ 事件（异步做低库存预警检查）
+        publishStockEventAfterCommit(order);
     }
 
     @Override
@@ -128,6 +138,32 @@ public class WarehouseOrderServiceImpl implements WarehouseOrderService {
         if ("DONE".equals(order.getStatus())) throw new BizException("单据已完成，不可取消");
         order.setStatus("CANCELLED");
         warehouseOrderMapper.update(order);
+    }
+
+    /**
+     * 事务提交后再发 MQ 消息：避免事务回滚但消息已发出去的不一致问题。
+     * 无事务上下文时（如单元测试）直接发送。
+     */
+    private void publishStockEventAfterCommit(WarehouseOrder order) {
+        StockEvent event = new StockEvent();
+        event.setOrderId(order.getId());
+        event.setOrderNo(order.getOrderNo());
+        event.setType(order.getType());
+        event.setProductId(order.getProductId());
+        event.setBatchNo(order.getBatchNo());
+        event.setQuantity(order.getQuantity());
+        event.setEventTime(new Date());
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    stockEventPublisher.publish(event);
+                }
+            });
+        } else {
+            stockEventPublisher.publish(event);
+        }
     }
 
     private String generateOrderNo(String type) {
